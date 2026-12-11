@@ -8,20 +8,14 @@ const PORT = process.env.PORT || 3000;
 //Titik referensi
 const TITIK_RUMAH = {
   nama: 'Rumah (Dapur)',
-  lat: -6.85840509573281,   // ← GANTI dengan latitude rumah
-  lon: 107.4824106662577   // ← GANTI dengan longitude rumah
+  lat: -6.85840509573281,  
+  lon: 107.4824106662577   
 };
 
 const TITIK_KAMPUS = {
   nama: 'Kampus (Sekolah1)',
-  lat: -6.87512870432801,    // ← GANTI dengan latitude rumah
-  lon: 107.6048910527648   // ← GANTI dengan longitude rumah
-};
-
-const TITIK_KAMPUS2 = {
-  nama: 'Kampus (Sekolah2)',
-  lat: -6.897620967099666,    // ← GANTI dengan latitude rumah
-  lon: 107.60633916440877   // ← GANTI dengan longitude rumah
+  lat: -6.87512870432801,    
+  lon: 107.6048910527648   
 };
 
 const RADIUS_METER_RUMAH = 100;
@@ -43,32 +37,23 @@ db.serialize(() => {
     device_id TEXT,
     latitude REAL,
     longitude REAL,
+    accuracy REAL,
     timestamp INTEGER,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`);
 
-  // Tabel untuk data akselerometer
-  db.run(`CREATE TABLE IF NOT EXISTS accelerometer_data (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    device_id TEXT,
-    x REAL,
-    y REAL,
-    z REAL,
-    timestamp INTEGER,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-  )`);
 });
 
 // Endpoint untuk menerima data GPS
 app.post('/api/gps', (req, res) => {
-  const { device_id, latitude, longitude, timestamp } = req.body;
+  const { device_id, latitude, longitude, accuracy, timestamp } = req.body;
 
   // Validasi sederhana
   if (!device_id || latitude == null || longitude == null) {
     return res.status(400).json({ error: 'Data tidak lengkap' });
   }
 
-  const sql = `INSERT INTO gps_data (device_id, latitude, longitude, timestamp) VALUES (?, ?, ?, ?)`;
+  const sql = `INSERT INTO gps_data (device_id, latitude, longitude, accuracy, timestamp) VALUES (?, ?, ?, ?, ?)`;
   db.run(sql, [device_id, latitude, longitude, timestamp || Date.now()], function(err) {
     if (err) {
       console.error(err);
